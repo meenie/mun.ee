@@ -26,7 +26,7 @@ Do you use Daux.io? Send me a pull request or open an [issue](https://github.com
 
 ## Download
 
-Download this repository as a zip, and unpack. Copy the files to a web server that can run PHP. You can also run the documentation locally using Grunt.js, which is covered at the end of this readme.
+Download this repository as a zip, and unpack. Copy the files to a web server that can run PHP. You can also run the documentation locally as described in [Running Locally](#running-locally).
 
 ## Folders
 
@@ -152,16 +152,13 @@ This will embed the google analytics tracking code.
 
 ## Running Locally
 
-You can run the docs locally using <a href="http://gruntjs.com/" target="_blank">Grunt.js</a> I assume you are familiar with how to use Grunt and have the latest version of PHP 5.4 installed which is able to run a webserver.
+With PHP on your PATH, run `php -S 127.0.0.1:8085` in the project root
+and open [the local site](http://127.0.0.1:8085). The API reference at
+[/api/](http://127.0.0.1:8085/api/) is static.
 
-**Requirements:**
-
-* Node.js
-* npm
-* Grunt.js
-* PHP 5.4 or greater
-
-This project contains a package.json file, so once you have the requirements installed, you can simply run a `npm install` and then `grunt` in the projects folder to start the local web server. By default the server will run at: <a href="http://localhost:8085" target="_blank">http://localhost:8085</a>
+The compiled themes are checked in. To edit them, use Node.js 22 or later
+and run `npm ci`, then `npm run build` to compile all four themes or
+`npm run watch` to recompile when the Less files change.
 
 ## Support
 

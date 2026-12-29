@@ -1,195 +1,101 @@
-$.browser.chrome = /chrome/.test(navigator.userAgent.toLowerCase());
-$.browser.ipad   = /ipad/.test(navigator.userAgent.toLowerCase());
+document.addEventListener('DOMContentLoaded', () => {
+    if (window.prettyPrint) window.prettyPrint();
 
-/**
- * Initializes page contents for progressive enhancement.
- */
-function initializeContents()
-{
-    // hide all more buttons because they are not needed with JS
-    $(".element a.more").hide();
-
-    $(".clickable.class,.clickable.interface").click(function() {
-        document.location = $("a.more", this).attr('href');
+    // Use the links in the generated HTML for both local files and hosted docs.
+    document.querySelectorAll('.clickable').forEach(element => {
+        const more = element.querySelector('a.more');
+        const details = element.querySelector('.collapse');
+        if (more) more.hidden = true;
+        element.addEventListener('click', event => {
+            if (event.target.closest('a') || window.getSelection().toString()) return;
+            if (more) more.click();
+            else if (details) details.classList.toggle('in');
+        });
     });
 
-    // change the cursor to a pointer to make it more explicit that this it clickable
-    // do a background color change on hover to emphasize the clickability eveb more
-    // we do not use CSS for this because when JS is disabled this behaviour does not
-    // apply and we do not want the hover
-    $(".element.method,.element.function,.element.class.clickable,.element.interface.clickable")
-        .css("cursor", "pointer")
-        .hover(function() {
-            $(this).css('backgroundColor', '#F8FDF6')
-        }, function(){
-            $(this).css('backgroundColor', 'white')}
-        );
-
-    // do not show tooltips on iPad; it will cause the user having to click twice
-    if (!$.browser.ipad) {
-        $('.btn-group.visibility,.btn-group.view,.btn-group.type-filter')
-            .tooltip({'placement':'bottom'});
-    }
-
-    $('.btn-group.visibility,.btn-group.view,.btn-group.type-filter')
-        .show()
-        .find('button')
-        .find('i').click(function(){ $(this).parent().click(); });
-
-    // set the events for the visibility buttons and enable by default.
-    $('.visibility button.public').click(function(){
-        $('.element.public,.side-nav li.public').toggle($(this).hasClass('active'));
-    }).click();
-    $('.visibility button.protected').click(function(){
-        $('.element.protected,.side-nav li.protected').toggle($(this).hasClass('active'));
-    }).click();
-    $('.visibility button.private').click(function(){
-        $('.element.private,.side-nav li.private').toggle($(this).hasClass('active'));
-    }).click();
-    $('.visibility button.inherited').click(function(){
-        $('.element.inherited,.side-nav li.inherited').toggle($(this).hasClass('active'));
-    }).click();
-
-    $('.type-filter button.critical').click(function(){
-        $('tr.critical').toggle($(this).hasClass('active'));
+    document.addEventListener('click', event => {
+        const toggle = event.target.closest('.dropdown-toggle');
+        if (toggle) event.preventDefault();
+        document.querySelectorAll('.dropdown').forEach(menu => {
+            const open = toggle !== null && menu.contains(toggle) && !menu.classList.contains('open');
+            menu.classList.toggle('open', open);
+        });
     });
-    $('.type-filter button.error').click(function(){
-        $('tr.error').toggle($(this).hasClass('active'));
-    });
-    $('.type-filter button.notice').click(function(){
-        $('tr.notice').toggle($(this).hasClass('active'));
-    });
-
-    $('.view button.details').click(function(){
-        $('.side-nav li.view-simple').removeClass('view-simple');
-    }).button('toggle').click();
-
-    $('.view button.details').click(function(){
-        $('.side-nav li.view-simple').removeClass('view-simple');
-    }).button('toggle').click();
-    $('.view button.simple').click(function(){
-        $('.side-nav li').addClass('view-simple');
-    });
-
-// sorting example
-//    $('ol li').sort(
-//        function(a, b) { return a.innerHTML.toLowerCase() > b.innerHTML.toLowerCase() ? 1 : -1; }
-//    ).appendTo('ol');
-}
-
-$(document).ready(function() {
-    prettyPrint();
-
-    initializeContents();
-
-    // do not show tooltips on iPad; it will cause the user having to click twice
-    if(!$.browser.ipad) {
-        $(".side-nav a").tooltip({'placement': 'top'});
-    }
-
-    // chrome cannot deal with certain situations; warn the user about reduced features
-    if ($.browser.chrome && (window.location.protocol == 'file:')) {
-        $("body > .container").prepend(
-            '<div class="alert alert-error"><a class="close" data-dismiss="alert">×</a>' +
-            'You are using Google Chrome in a local environment; AJAX interaction has been ' +
-            'disabled because Chrome cannot <a href="http://code.google.com/p/chromium/issues/detail?id=40787">' +
-            'retrieve files using Ajax</a>.</div>'
-        );
-    }
-
-    $('ul.nav-namespaces li a, ul.nav-packages li a').click(function(){
-        // Google Chrome does not do Ajax locally
-        if ($.browser.chrome && (window.location.protocol == 'file:'))
-        {
-            return true;
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+            document.querySelectorAll('.dropdown.open').forEach(menu => menu.classList.remove('open'));
         }
-
-        $(this).parents('.side-nav').find('.active').removeClass('active');
-        $(this).parent().addClass('active');
-        $('div.namespace-contents').load(
-            this.href + ' div.namespace-contents', function(){
-                initializeContents();
-                $(window).scrollTop($('div.namespace-contents').position().top);
-            }
-        );
-        $('div.package-contents').load(
-            this.href + ' div.package-contents', function(){
-                initializeContents();
-                $(window).scrollTop($('div.package-contents').position().top);
-            }
-        );
-
-        return false;
     });
 
-    function filterPath(string)
-    {
-        return string
-            .replace(/^\//, '')
-            .replace(/(index|default).[a-zA-Z]{3,4}$/, '')
-            .replace(/\/$/, '');
-    }
+    const navbar = document.querySelector('.btn-navbar');
+    if (navbar) navbar.addEventListener('click', () => {
+        const menu = document.querySelector('.nav-collapse');
+        menu.classList.add('collapse');
+        navbar.setAttribute('aria-expanded', menu.classList.toggle('in'));
+    });
 
-    var locationPath = filterPath(location.pathname);
+    document.querySelectorAll('.visibility, .view, .type-filter').forEach(group => {
+        group.style.display = 'inline-block';
+    });
 
-    // the ipad already smoothly scrolls and does not detect the scrollable
-    // element if top=0; as such we disable this behaviour for the iPad
-    if (!$.browser.ipad) {
-        $('a[href*=#]').each(function ()
-        {
-            var thisPath = filterPath(this.pathname) || locationPath;
-            if (locationPath == thisPath && (location.hostname == this.hostname || !this.hostname) && this.hash.replace(/#/, ''))
-            {
-                var target = decodeURIComponent(this.hash.replace(/#/,''));
-                // note: I'm using attribute selector, because id selector can't match elements with '$' 
-                var $target = $('[id="'+target+'"]');
-
-                if ($target.length > 0)
-                {
-                    $(this).click(function (event)
-                    {
-                        var scrollElem = scrollableElement('html', 'body');
-                        var targetOffset = $target.offset().top;
-
-                        event.preventDefault();
-                        $(scrollElem).animate({scrollTop:targetOffset}, 400, function ()
-                        {
-                            location.hash = target;
-                        });
-                    });
-                }
-            }
+    const visibility = Array.from(document.querySelectorAll('.visibility button'));
+    function filterMembers() {
+        document.querySelectorAll('.element, .side-nav li').forEach(item => {
+            item.hidden = visibility.some(button =>
+                !button.classList.contains('active') && item.classList.contains(button.classList[1])
+            );
         });
     }
+    visibility.forEach(button => button.addEventListener('click', () => {
+        button.classList.toggle('active');
+        filterMembers();
+    }));
+    filterMembers();
 
-    // use the first element that is "scrollable"
-    function scrollableElement(els)
-    {
-        for (var i = 0, argLength = arguments.length; i < argLength; i++)
-        {
-            var el = arguments[i], $scrollElement = $(el);
-            if ($scrollElement.scrollTop() > 0)
-            {
-                return el;
-            }
-            else
-            {
-                $scrollElement.scrollTop(1);
-                var isScrollable = $scrollElement.scrollTop() > 0;
-                $scrollElement.scrollTop(0);
-                if (isScrollable)
-                {
-                    return el;
-                }
-            }
-        }
-        return [];
-    }
+    document.querySelectorAll('.type-filter button').forEach(button => {
+        button.addEventListener('click', () => {
+            const hidden = button.classList.toggle('active');
+            document.querySelectorAll('tr.' + button.classList[1]).forEach(row => row.hidden = hidden);
+        });
+    });
 
-    // Hide API Documentation menu if it's empty
-    $('.nav .dropdown a[href=#api]').next().filter(function(el) {
-        if ($(el).children().length == 0) {
-            return true;
-        }
-    }).parent().hide();
+    const views = document.querySelectorAll('.view button');
+    views.forEach(button => {
+        button.classList.toggle('active', button.classList.contains('details'));
+        button.addEventListener('click', () => {
+            views.forEach(view => view.classList.toggle('active', view === button));
+            document.querySelectorAll('.side-nav li').forEach(item => {
+                item.classList.toggle('view-simple', button.classList.contains('simple'));
+            });
+        });
+    });
+
+    const viewer = document.getElementById('viewer');
+    if (viewer) setupDiagram(viewer);
 });
+
+function setupDiagram(viewer) {
+    const image = viewer.querySelector('img');
+    let scale = 1;
+    function zoom(factor) {
+        scale = factor ? Math.max(0.25, Math.min(8, scale * factor)) : 1;
+        image.style.height = (scale * 100) + '%';
+    }
+    document.querySelectorAll('#zoom button').forEach(button => {
+        button.addEventListener('click', () => zoom({ in: 1.25, out: 0.8, fit: 0 }[button.value]));
+    });
+    viewer.addEventListener('wheel', event => {
+        if (event.ctrlKey) return;
+        event.preventDefault();
+        zoom(event.deltaY < 0 ? 1.25 : 0.8);
+    }, { passive: false });
+    viewer.addEventListener('pointerdown', event => {
+        if (event.pointerType === 'mouse' && event.button === 0) viewer.setPointerCapture(event.pointerId);
+    });
+    viewer.addEventListener('pointermove', event => {
+        if (viewer.hasPointerCapture(event.pointerId)) {
+            viewer.scrollLeft -= event.movementX;
+            viewer.scrollTop -= event.movementY;
+        }
+    });
+}

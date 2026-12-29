@@ -1,28 +1,26 @@
-## Step 1: Download/Install Munee using composer
+## Step 1: Update an existing Munee installation
 
-Add `meenie/Munee` to your `composer.json` file:
+Munee is abandoned. Version 1.7.2 is a maintenance patch for existing projects.
+It requires the fixed CSS parser and replaces the unavailable CoffeeScript package.
 
-```js
+If your project pins an older version, adjust its [Composer](https://getcomposer.org/download/)
+requirement to allow the patch.
+
+```json
 {
     "require": {
-        "meenie/Munee": "*"
+        "meenie/munee": "~1.7.2"
     }
 }
 ```
 
-If you haven't already, download Composer
-
 ```bash
-$ curl -s http://getcomposer.org/installer | php
+composer update meenie/munee --with-dependencies
 ```
 
-Now install Munee
+Review the lockfile and test the application before deploying. Make sure the
+server can write to `vendor/meenie/munee/cache`.
 
-```bash
-$ php composer.phar install
-```
-
-**Important:** Make sure the `cache` folder inside `vendor/meenie/Munee` is writable by the server.
 ______
 
 <h2 id="step-2">Step 2: Use Munee in your library</h2>

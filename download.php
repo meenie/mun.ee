@@ -4,7 +4,6 @@ function output_file($file, $name, $mime_type = '')
     if (!is_readable($file)) die('File not found or inaccessible!');
 
     $size = filesize($file);
-    $name = rawurldecode($name);
 
     $known_mime_types = array(
         "zip" => "application/zip",
@@ -79,7 +78,16 @@ function output_file($file, $name, $mime_type = '')
 
 set_time_limit(0);
 
-$file_path = 'files/' . $_GET['filename'];
+$filename = isset($_GET['filename']) ? $_GET['filename'] : '';
+if (!is_string($filename) || !preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*\.(zip|phar)$/D', $filename)) {
+    http_response_code(404);
+    exit;
+}
 
+$file_path = __DIR__ . '/files/' . $filename;
+if (!is_file($file_path) || is_link($file_path)) {
+    http_response_code(404);
+    exit;
+}
 
-output_file($file_path, $_GET['filename']);
+output_file($file_path, $filename);

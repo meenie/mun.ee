@@ -2,12 +2,12 @@
   "name": "daux.io",
   "version": "0.1.0",
   "private": true,
-  "dependencies": {
-    "grunt": "~0.4.1",
-    "grunt-php": "~0.1.1",
-    "grunt-contrib-less": "~0.5.2"
+  "scripts": {
+    "start": "php -S 127.0.0.1:8085",
+    "build": "node build-themes.js",
+    "watch": "node build-themes.js --watch"
   },
   "devDependencies": {
-    "grunt-contrib-watch": "~0.4.4"
+    "less": "^4.9.1"
   }
 }
